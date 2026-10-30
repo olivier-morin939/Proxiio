@@ -7,14 +7,17 @@ using System.Text;
 namespace Entities
 {
     /// <summary>
-    ///  Represente la table Post
+    /// This is the representation of the Post table of the data layer
     /// </summary>
     public class Post
     {
         [Key]
+        [Required]
         public Guid Id { get; set; }
+
         [Required]
         public Guid CommunityId { get; set; }
+
         [Required]
         public Guid UserId { get; set; }
 
@@ -26,9 +29,16 @@ namespace Entities
         [StringLength(250)]
         public string Body { get; set; } = string.Empty;
 
+        [Required]
         public List<string> ImagesPath { get; set; } = new List<string>();
+
+        [Required]
         public List<string> AdditionalsPath { get; set; } = new List<string>();
+
+        [Required]
         public DateTime CreatedAt { get; set; }
+
+        [Required]
         public DateTime ModifiedAt { get; set; }
     }
 }

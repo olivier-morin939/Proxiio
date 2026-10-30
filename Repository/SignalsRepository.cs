@@ -3,6 +3,7 @@ using Entities.Contexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using RepositoryContracts;
+using SerilogTimings;
 
 namespace Repository
 {
@@ -27,60 +28,75 @@ namespace Repository
         public async Task<Signal?> AddSignal(Signal newSignal)
         {
             LogOperation("POST", nameof(AddSignal), $"SignalId:{newSignal.Id}");
-            await _db.AddAsync(newSignal);
-            int rowsAdded = await _db.SaveChangesAsync();
+            using (Operation.Time("Time from AddSignal to the database"))
+            {
+                await _db.AddAsync(newSignal);
+                int rowsAdded = await _db.SaveChangesAsync();
 
-            if (rowsAdded <= 0)
-                return null;
+                if (rowsAdded <= 0)
+                    return null;
 
-            return newSignal;
+                return newSignal;
+            }
         }
 
         public async Task<bool> DeleteSignal(Guid id)
         {
             LogOperation("POST", nameof(DeleteSignal), $"SignalId:{id}");
-            Signal? matchingSignal = await _db.Signals.FirstOrDefaultAsync(s => s.Id == id);
+            using (Operation.Time("Time from DeleteSignal to the database"))
+            {
+                Signal? matchingSignal = await _db.Signals.FirstOrDefaultAsync(s => s.Id == id);
 
-            if (matchingSignal == null)
-                return false;
+                if (matchingSignal == null)
+                    return false;
 
-            _db.Signals.Remove(matchingSignal);
-            int rowDeleted = await _db.SaveChangesAsync();
+                _db.Signals.Remove(matchingSignal);
+                int rowDeleted = await _db.SaveChangesAsync();
 
-            return rowDeleted > 0;
+                return rowDeleted > 0;
+            }
         }
 
         public async Task<List<Signal>> GetAllSignals()
         {
             LogOperation("GET", nameof(GetAllSignals), "(aucun)");
-            return await _db.Signals.ToListAsync();
+            using (Operation.Time("Time from GetAllSignals to the database"))
+            {
+                return await _db.Signals.ToListAsync();
+            }
         }
 
         public async Task<Signal?> GetSignalById(Guid id)
         {
             LogOperation("GET", nameof(GetSignalById), $"SignalId:{id}");
-            return await _db.Signals.FirstOrDefaultAsync(d => d.Id == id);
+            using (Operation.Time("Time from GetSignalById to the database"))
+            {
+                return await _db.Signals.FirstOrDefaultAsync(d => d.Id == id);
+            }
         }
 
         public async Task<Signal?> UpdateSignal(Signal signalToUpdate)
         {
             LogOperation("POST", nameof(UpdateSignal), $"SignalId:{signalToUpdate.Id}");
-            Signal? matchingSignal = await _db.Signals.FirstOrDefaultAsync(s => s.Id == signalToUpdate.Id);
+            using (Operation.Time("Time from UpdateSignal to the database"))
+            {
+                Signal? matchingSignal = await _db.Signals.FirstOrDefaultAsync(s => s.Id == signalToUpdate.Id);
 
-            if (matchingSignal == null)
-                return null;
+                if (matchingSignal == null)
+                    return null;
 
-            matchingSignal.IsConfirmed = signalToUpdate.IsConfirmed;
-            matchingSignal.Level = signalToUpdate.Level;
-            matchingSignal.ProblemDescription = signalToUpdate.ProblemDescription;
-            matchingSignal.ProblemName = signalToUpdate.ProblemName;
-            matchingSignal.Status = signalToUpdate.Status;
-            int rowsUpdated = await _db.SaveChangesAsync();
+                matchingSignal.IsConfirmed = signalToUpdate.IsConfirmed;
+                matchingSignal.Level = signalToUpdate.Level;
+                matchingSignal.ProblemDescription = signalToUpdate.ProblemDescription;
+                matchingSignal.ProblemName = signalToUpdate.ProblemName;
+                matchingSignal.Status = signalToUpdate.Status;
+                int rowsUpdated = await _db.SaveChangesAsync();
 
-            if (rowsUpdated <= 0)
-                return null;
+                if (rowsUpdated <= 0)
+                    return null;
 
-            return matchingSignal;
+                return matchingSignal;
+            }
         }
     }
 }

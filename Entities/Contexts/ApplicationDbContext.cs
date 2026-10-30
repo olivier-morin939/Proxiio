@@ -13,6 +13,7 @@ namespace Entities.Contexts
         public virtual DbSet<Comunity> Comunities => Set<Comunity>();
         public virtual DbSet<ComunityMember> ComunityMembers => Set<ComunityMember>();
         public virtual DbSet<Post> Posts => Set<Post>();
+        public virtual DbSet<PostLike> PostLikes => Set<PostLike>();
         public virtual DbSet<Report> Reports => Set<Report>();
         public virtual DbSet<Signal> Signals => Set<Signal>();
 
@@ -42,6 +43,24 @@ namespace Entities.Contexts
             modelBuilder.Entity<Post>().Property(p => p.AdditionalsPath).HasConversion(v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null), v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null) ?? new());
             modelBuilder.Entity<Post>().HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<Post>().HasOne<Comunity>().WithMany().HasForeignKey(p => p.CommunityId).OnDelete(DeleteBehavior.Cascade);
+
+            // A user can like a given post only once. The post's CommunityId
+            // determines which community the like belongs to.
+            modelBuilder.Entity<PostLike>().ToTable("PostLikes").HasKey(like => like.PostLikeId);
+            modelBuilder.Entity<PostLike>()
+                .HasIndex(like => new { like.PostId, like.UserId })
+                .IsUnique()
+                .HasDatabaseName("UX_PostLikes_PostId_UserId");
+            modelBuilder.Entity<PostLike>()
+                .HasOne<Post>()
+                .WithMany()
+                .HasForeignKey(like => like.PostId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<PostLike>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(like => like.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             // The Reports table
             // A post may have multiple reports, so only each report's Id is unique.

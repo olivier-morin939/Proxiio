@@ -32,6 +32,7 @@ namespace CRUDCoursesApp
             builder.Services.AddScoped<IComunityMembersService, ComunityMembersService>();
             builder.Services.AddScoped<IReportsService, ReportsService>();
             builder.Services.AddScoped<ISignalsService, SignaslService>();
+            builder.Services.AddScoped<IPostLikesService, PostLikeService>();
 
             // Adding the services related to repositories accessing the data store
             builder.Services.AddScoped<IUsersRepository, UsersRepository>();
@@ -39,7 +40,8 @@ namespace CRUDCoursesApp
             builder.Services.AddScoped<IPostsRepository, PostsRepository>();
             builder.Services.AddScoped<ISignalsRepository, SignalsRepository>();
             builder.Services.AddScoped<IReportsRepository, ReportsRepository>();
- 
+            builder.Services.AddScoped<IPostLikesRepository, PostLikeRepository>();
+
             if (builder.Environment.IsDevelopment())
             {
                 // Add rotativa exe file

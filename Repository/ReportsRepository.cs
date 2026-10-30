@@ -3,6 +3,7 @@ using Entities.Contexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using RepositoryContracts;
+using SerilogTimings;
 
 namespace Repository
 {
@@ -27,57 +28,72 @@ namespace Repository
         public async Task<Report?> AddReport(Report newReport)
         {
             LogOperation("POST", nameof(AddReport), $"ReportId:{newReport.Id}, PostId:{newReport.PostId}");
-            await _db.AddAsync(newReport);
-            int rowsAdded = await _db.SaveChangesAsync();
-            if (rowsAdded <= 0)
-                return null;
-            return newReport;
+            using (Operation.Time("Time from AddReport to the database"))
+            {
+                await _db.AddAsync(newReport);
+                int rowsAdded = await _db.SaveChangesAsync();
+                if (rowsAdded <= 0)
+                    return null;
+                return newReport;
+            }
         }
 
         public async Task<bool> DeleteReportByReportId(Guid ReportId)
         {
             LogOperation("POST", nameof(DeleteReportByReportId), $"ReportId:{ReportId}");
-            Report? matchingReport = await _db.Reports.FirstOrDefaultAsync(r => r.Id == ReportId);
+            using (Operation.Time("Time from DeleteReportByReportId to the database"))
+            {
+                Report? matchingReport = await _db.Reports.FirstOrDefaultAsync(r => r.Id == ReportId);
 
-            if (matchingReport == null)
-                return false;
+                if (matchingReport == null)
+                    return false;
 
-            _db.Reports.Remove(matchingReport);
-            int rowDeleted = await _db.SaveChangesAsync();
+                _db.Reports.Remove(matchingReport);
+                int rowDeleted = await _db.SaveChangesAsync();
 
-            return rowDeleted > 0;
+                return rowDeleted > 0;
+            }
         }
 
         public async Task<List<Report>> GetAllReports()
         {
             LogOperation("GET", nameof(GetAllReports), "(aucun)");
-            return await _db.Reports.ToListAsync();
+            using (Operation.Time("Time from GetAllReports to the database"))
+            {
+                return await _db.Reports.ToListAsync();
+            }
         }
 
         public async Task<Report?> GetReportByReportId(Guid ReportId)
         {
             LogOperation("GET", nameof(GetReportByReportId), $"ReportId:{ReportId}");
-            return await _db.Reports.FirstOrDefaultAsync(r => r.Id == ReportId);
+            using (Operation.Time("Time from GetReportByReportId to the database"))
+            {
+                return await _db.Reports.FirstOrDefaultAsync(r => r.Id == ReportId);
+            }
         }
 
         public async Task<Report?> UpdateReport(Report reportToUpdate)
         {
             LogOperation("POST", nameof(UpdateReport), $"ReportId:{reportToUpdate.Id}");
-            Report? matchingReport = await _db.Reports.FirstOrDefaultAsync(r => r.Id == reportToUpdate.Id);
+            using (Operation.Time("Time from UpdateReport to the database"))
+            {
+                Report? matchingReport = await _db.Reports.FirstOrDefaultAsync(r => r.Id == reportToUpdate.Id);
 
-            if (matchingReport == null)
-                return null;
+                if (matchingReport == null)
+                    return null;
 
-            matchingReport.PostId = reportToUpdate.PostId;
-            matchingReport.MessageOfReport = reportToUpdate.MessageOfReport;
-            matchingReport.StatusOfReport = reportToUpdate.StatusOfReport;
-            matchingReport.TypeOfReport = reportToUpdate.TypeOfReport;
-            int rowsUpdated = await _db.SaveChangesAsync();
+                matchingReport.PostId = reportToUpdate.PostId;
+                matchingReport.MessageOfReport = reportToUpdate.MessageOfReport;
+                matchingReport.StatusOfReport = reportToUpdate.StatusOfReport;
+                matchingReport.TypeOfReport = reportToUpdate.TypeOfReport;
+                int rowsUpdated = await _db.SaveChangesAsync();
 
-            if (rowsUpdated <= 0)
-                return null;
+                if (rowsUpdated <= 0)
+                    return null;
 
-            return matchingReport;
+                return matchingReport;
+            }
         }
     }
 }

@@ -1,11 +1,10 @@
 ﻿using Entities;
 using Entities.Contexts;
-using Entities.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using RepositoryContracts;
-using System.ComponentModel.DataAnnotations;
 using System.Linq.Expressions;
+using SerilogTimings;
 namespace Repository
 {
     /// <summary>
@@ -32,77 +31,94 @@ namespace Repository
         public async Task<User?> AddUser(User user)
         {
             LogOperation("POST", nameof(AddUser), $"UserId:{user.UserId}");
+            using(Operation.Time("Time from AddUser to the database"))
+            {
+                await _db.AddAsync(user);
+                int rowsAdded = await _db.SaveChangesAsync();
 
-            await _db.AddAsync(user);
-            int rowsAdded = await _db.SaveChangesAsync();
+                if (rowsAdded <= 0)
+                    return null;
 
-            if (rowsAdded <= 0)
-                return null;
-
-            return user;
-
-
+                return user;
+            }
         }
 
         public async Task<bool> DeleteUser(Guid userId)
         {
             LogOperation("POST", nameof(DeleteUser), $"UserId:{userId}");
-            User? matchingUser = await _db.Users.FirstOrDefaultAsync(u => u.UserId == userId);
-            
-            if (matchingUser == null)
-                return false;
+            using (Operation.Time("Time from DeleteUser to the database"))
+            {
+                User? matchingUser = await _db.Users.FirstOrDefaultAsync(u => u.UserId == userId);
 
-            _db.Users.Remove(matchingUser);
-            int rowDeleted =  await _db.SaveChangesAsync();
+                if (matchingUser == null)
+                    return false;
 
-            return rowDeleted > 0;
+                _db.Users.Remove(matchingUser);
+                int rowDeleted = await _db.SaveChangesAsync();
 
+                return rowDeleted > 0;
+            }
         }
 
         public async Task<List<User>> GetAllUsers()
         {
             LogOperation("GET", nameof(GetAllUsers), "(aucun)");
-            return await _db.Users.ToListAsync();
+            using (Operation.Time("Time from GetAllUsers to the database"))
+            {
+                return await _db.Users.ToListAsync();
+            }
         }
 
         public async Task<int> GetAllUsersCount()
         {
             LogOperation("GET", nameof(GetAllUsersCount), "(aucun)");
-            return await _db.Users.CountAsync();
+            using (Operation.Time("Time from GetAllUsersCount to the database"))
+            {
+                return await _db.Users.CountAsync();
+            }
         }
 
         public async Task<List<User>> GetFilteredUsers(Expression<Func<User, bool>> predicate)
         {
             LogOperation("GET", nameof(GetFilteredUsers), "predicate: reçu");
-            return await _db.Users.Where(predicate).ToListAsync();
+            using (Operation.Time("Time from GetFilteredUsers to the database"))
+            {
+                return await _db.Users.Where(predicate).ToListAsync();
+            }
         }
 
         public async Task<User?> GetUserById(Guid userId)
         {
             LogOperation("GET", nameof(GetUserById), $"UserId:{userId}");
-            return await _db.Users.FirstOrDefaultAsync(u => u.UserId == userId);
+            using (Operation.Time("Time from GetUserById to the database"))
+            {
+                return await _db.Users.FirstOrDefaultAsync(u => u.UserId == userId);
+            }
         }
 
         public async Task<User?> UpdateUser(User user)
         {
             LogOperation("POST", nameof(UpdateUser), $"UserId:{user.UserId}");
-            User? matchingUser = await _db.Users.FirstOrDefaultAsync(u => u.UserId == user.UserId);
+            using (Operation.Time("Time from UpdateUser to the database"))
+            {
+                User? matchingUser = await _db.Users.FirstOrDefaultAsync(u => u.UserId == user.UserId);
 
-            if (matchingUser == null)
-                return null;
+                if (matchingUser == null)
+                    return null;
 
-            matchingUser.Name = user.Name;
-            matchingUser.Email = user.Email;
-            matchingUser.Role = user.Role;
-            matchingUser.UserState = user.UserState;
-            matchingUser.DateOfBirth = user.DateOfBirth;
-            matchingUser.ReceiveNewsLetter = user.ReceiveNewsLetter;
-            int rowsUpdated = await _db.SaveChangesAsync();
+                matchingUser.Name = user.Name;
+                matchingUser.Email = user.Email;
+                matchingUser.Role = user.Role;
+                matchingUser.UserState = user.UserState;
+                matchingUser.DateOfBirth = user.DateOfBirth;
+                matchingUser.ReceiveNewsLetter = user.ReceiveNewsLetter;
+                int rowsUpdated = await _db.SaveChangesAsync();
 
-            if (rowsUpdated <= 0)
-                return null;
+                if (rowsUpdated <= 0)
+                    return null;
 
-            return matchingUser;
+                return matchingUser;
+            }
 
         }
     }
