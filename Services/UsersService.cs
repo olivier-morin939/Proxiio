@@ -150,39 +150,33 @@ public class UsersService : IUsersService
     public async Task<List<UserResponse>> GetFilteredUsers(string searchBy, string searchString)
     {
         LogOperation("GET", nameof(GetFilteredUsers), $"SearchBy:{searchBy}, SearchString:{searchString}");
-        // Get all users first
+
         List<User> users = await _repository.GetAllUsers();
+        if (string.IsNullOrEmpty(searchBy) || string.IsNullOrEmpty(searchString))
+            return users.Select(user => user.ToUserResponse()).ToList();
 
-        // Checking if the searchBy field and searchString is empty or null
-        if (string.IsNullOrEmpty(searchBy) || string.IsNullOrEmpty(searchString)) 
-            return users.Select(u => u.ToUserResponse()).ToList();
-
-
-
-
-        // Filtering the informations based on the searchBy and searchString
-        List<User> filteredUsers = searchBy switch
+        IEnumerable<User> filteredUsers = searchBy switch
         {
-            nameof(UserResponse.Name) =>
-                await _repository.GetFilteredUsers(temp => (!string.IsNullOrEmpty(temp.Name) ? temp.Name.Contains(searchString, StringComparison.OrdinalIgnoreCase) : true)),
-         
-            nameof(UserResponse.Email) => 
-                await _repository.GetFilteredUsers(temp => (!string.IsNullOrEmpty(temp.Email) ? temp.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase) : true)),
-            
-            nameof(UserResponse.Role) =>
-                await _repository.GetFilteredUsers(temp => (!string.IsNullOrEmpty(temp.Role.ToString()) ? temp.Role.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase) : true)),
+            nameof(UserResponse.Name) => users.Where(user =>
+                !string.IsNullOrEmpty(user.Name) && user.Name.Contains(searchString, StringComparison.OrdinalIgnoreCase)),
 
-            nameof(UserResponse.UserState) =>
-                await _repository.GetFilteredUsers(temp => (!string.IsNullOrEmpty(temp.UserState.ToString()) ? temp.UserState.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase) : true)),
+            nameof(UserResponse.Email) => users.Where(user =>
+                !string.IsNullOrEmpty(user.Email) && user.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase)),
 
-            nameof(UserResponse.DateOfBirth) => 
-                await _repository.GetFilteredUsers(temp => (!string.IsNullOrEmpty(temp.DateOfBirth.ToString()) ? temp.DateOfBirth.ToString("dd MMM yyyy").Contains(searchString, StringComparison.OrdinalIgnoreCase) : true)),
-               
+            nameof(UserResponse.Role) => users.Where(user =>
+                user.Role.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase)),
+
+            nameof(UserResponse.UserState) => users.Where(user =>
+                user.UserState.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase)),
+
+            nameof(UserResponse.DateOfBirth) => users.Where(user =>
+                user.DateOfBirth.ToString("dd MMM yyyy").Contains(searchString, StringComparison.OrdinalIgnoreCase)),
+
             _ => users
         };
-        return filteredUsers.Select(u => u.ToUserResponse()).ToList();
-    }
 
+        return filteredUsers.Select(user => user.ToUserResponse()).ToList();
+    }
     public Task<List<UserResponse>> GetSortedUsers(List<UserResponse> users, string sortBy, SortOption sortOrder)
     {
         LogOperation("GET", nameof(GetSortedUsers), $"UsersCount:{users?.Count}, SortBy:{sortBy}, SortOrder:{sortOrder}");

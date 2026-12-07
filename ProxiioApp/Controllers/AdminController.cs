@@ -1,6 +1,7 @@
 ﻿using Entities;
 using Entities.Enums;
 using Microsoft.AspNetCore.Mvc;
+using ProxiioApp.Filters.ActionFilters;
 using Rotativa.AspNetCore;
 using ServiceContracts;
 using ServiceContracts.DTO.Comunities;
@@ -80,6 +81,7 @@ namespace CRUDCoursesApp.Controllers
 
         [HttpGet]
         [Route("admin/users/view")]
+        [TypeFilter(typeof(UsersListActionFilter))]
         public async Task<IActionResult> DisplayUsers([FromQuery] string searchBy, [FromQuery] string searchString, [FromQuery] string sortBy = nameof(UserResponse.Name), [FromQuery] SortOption sortOption = SortOption.ASC)
         {
             _logger.LogInformation("[+][GET] Admin display users page reached.");

@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+@{
+    var isAdminPage = ViewContext.RouteData.Values["controller"]?.ToString() == "Admin";
+}
 <html lang="fr">
 <head>
     <meta charset="utf-8" />
@@ -13,27 +16,21 @@
     <link rel="stylesheet" href="~/css/admin-extra.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/static-pages.css" asp-append-version="true" />
     @RenderSection("HeadContent", required: false)
+    <link rel="stylesheet" href="~/css/admin-polish.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(isAdminPage ? "admin-shell" : string.Empty)">
     <header class="topbar site-topbar">
-        <a class="site-topbar-brand" asp-controller="Home" asp-action="Index">
+        <a class="site-topbar-brand" asp-controller="Admin" asp-action="Index">
             <span class="brand-mark">p</span><span>proxiio</span>
         </a>
         <nav class="site-topbar-nav" aria-label="Navigation principale">
-            <a asp-controller="Static" asp-action="Index"><i class="fa-solid fa-house"></i> Home</a>
-            <a asp-controller="Static" asp-action="Contact"><i class="fa-solid fa-envelope"></i> Contact</a>
-            <a asp-controller="Static" asp-action="Services"><i class="fa-solid fa-briefcase"></i> Services</a>
-            <a asp-controller="Static" asp-action="About"><i class="fa-solid fa-circle-info"></i> About</a>
-            <a asp-controller="Static" asp-action="Register"><i class="fa-solid fa-user-plus"></i> Register</a>
-            <a asp-controller="Static" asp-action="Authenticate"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
-            <a asp-controller="Home" asp-action="Index"><i class="fa-solid fa-newspaper"></i> Feed</a>
             <a asp-controller="Admin" asp-action="Index"><i class="fa-solid fa-gauge-high"></i> Administration</a>
         </nav>
     </header>
 
     @RenderBody()
 
-    <footer class="site-footer"><span>© @DateTime.Now.Year Proxiio</span><nav class="static-footer-nav" aria-label="Liens utiles"><a href="/about-us">À propos</a><a href="/services">Services</a><a href="/contact">Contact</a><a href="/register">Créer un compte</a></nav><span>Fait pour apprendre, partager et grandir.</span></footer>
+    <footer class="site-footer"><span>© @DateTime.Now.Year Proxiio</span><nav class="static-footer-nav" aria-label="Liens utiles"></nav><span>Fait pour apprendre, partager et grandir.</span></footer>
     @RenderSection("Scripts", required: false)
 </body>
 </html>

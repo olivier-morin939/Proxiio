@@ -7,6 +7,7 @@ using ServiceContracts.DTO.Users;
 namespace CRUDCoursesApp.Controllers 
 { 
 
+    [NonController]
     public class HomeController : Controller
     {
 

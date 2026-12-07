@@ -67,6 +67,7 @@ namespace CRUDCoursesApp
 
             app.UseRouting();
             app.UseStaticFiles();
+            app.MapGet("/", () => Results.LocalRedirect("~/admin"));
             app.MapControllers();
             app.Run();
         }

@@ -10,6 +10,7 @@ namespace CRUDCoursesApp.Controllers
 {
 
 
+    [NonController]
     [Route("communities")]
     public class CommunitiesController : Controller
     {
